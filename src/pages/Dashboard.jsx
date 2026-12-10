@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import client from "../api/client";
+import { useCourses } from "../context/CoursesContext";
 import { Loader, ErrorMessage, EmptyState } from "../components/StateViews";
 
 const STATUSES = ["To Do", "In Progress", "Completed"];
@@ -11,38 +13,43 @@ function getToday() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-// Stage 1: Dashboard only. It reads courses and tasks from the mock API
-// (GET with Axios) and shows totals, status statistics, upcoming deadlines
-// and recently updated tasks. Managing courses/tasks comes in later stages.
+// Stage 2: Dashboard + Courses. Courses come from CoursesContext;
+// tasks are still read-only here until Stage 3 adds task management.
 export default function Dashboard() {
-  const [courses, setCourses] = useState([]);
+  const { courses, loading: coursesLoading, error: coursesError, refresh: refreshCourses } = useCourses();
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [tasksLoading, setTasksLoading] = useState(true);
+  const [tasksError, setTasksError] = useState(null);
 
-  async function load() {
-    setLoading(true);
-    setError(null);
+  async function loadTasks() {
+    setTasksLoading(true);
+    setTasksError(null);
     try {
-      const [coursesResponse, tasksResponse] = await Promise.all([
-        client.get("/courses"),
-        client.get("/tasks"),
-      ]);
-      setCourses(coursesResponse.data);
-      setTasks(tasksResponse.data);
+      const response = await client.get("/tasks");
+      setTasks(response.data);
     } catch {
-      setError("Could not load the dashboard. Is the mock API running?");
+      setTasksError("Could not load the tasks. Is the mock API running?");
     } finally {
-      setLoading(false);
+      setTasksLoading(false);
     }
   }
 
   useEffect(() => {
-    load();
+    loadTasks();
   }, []);
 
-  if (loading) return <Loader />;
-  if (error) return <ErrorMessage message={error} onRetry={load} />;
+  if (coursesLoading || tasksLoading) return <Loader />;
+  if (coursesError || tasksError) {
+    return (
+      <ErrorMessage
+        message={coursesError || tasksError}
+        onRetry={() => {
+          refreshCourses();
+          loadTasks();
+        }}
+      />
+    );
+  }
 
   function getCourseName(courseId) {
     const course = courses.find((c) => c.id === courseId);
@@ -68,13 +75,16 @@ export default function Dashboard() {
     <>
       <div className="page-header">
         <h1 className="page-title">Dashboard</h1>
+        <div className="header-actions">
+          <Link to="/courses" className="btn btn-primary">Go to courses</Link>
+        </div>
       </div>
 
       <section className="stat-grid" aria-label="Statistics">
-        <div className="stat-card">
+        <Link to="/courses" className="stat-card">
           <span className="stat-value">{courses.length}</span>
           <span className="stat-label">Courses</span>
-        </div>
+        </Link>
         <div className="stat-card">
           <span className="stat-value">{tasks.length}</span>
           <span className="stat-label">Tasks</span>
@@ -116,10 +126,7 @@ export default function Dashboard() {
                 <li key={task.id}>
                   <span>{task.title}</span>
                   <span className="muted">
-                    {task.status}, updated{" "}
-                    {task.updatedAt && !Number.isNaN(Date.parse(task.updatedAt))
-                      ? new Date(task.updatedAt).toLocaleString()
-                      : "-"}
+                    {task.status}, updated {task.updatedAt && !Number.isNaN(Date.parse(task.updatedAt)) ? new Date(task.updatedAt).toLocaleString() : "-"}
                   </span>
                 </li>
               ))}

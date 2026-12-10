@@ -2,26 +2,30 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTasks } from "../context/TasksContext";
 import { useCourses } from "../context/CoursesContext";
+import useTaskFilters from "../hooks/useTaskFilters";
+import TaskFilters from "../components/TaskFilters";
 import TaskCard from "../components/tasks/TaskCard";
 import TaskForm from "../components/tasks/TaskForm";
 import ConfirmModal from "../components/ConfirmModal";
 import { Loader, ErrorMessage, EmptyState } from "../components/StateViews";
 
 export default function TasksList() {
-  const {
-    tasks,
-    loading,
-    error,
-    addTask,
-    updateTask,
-    updateTaskStatus,
-    deleteTask,
-    refresh,
-  } = useTasks();
-  const { courses } = useCourses();
+  const { tasks, loading, error, addTask, updateTask, updateTaskStatus, deleteTask, refresh } = useTasks();
+  const { courses, loading: coursesLoading } = useCourses();
 
-  // Stage 3: plain task list. Search/filter/sort arrive in Stage 4.
-  const filteredTasks = tasks;
+  // Search, filter and sort (Part 4)
+  const { filteredTasks, filters, setFilter, resetFilters } = useTaskFilters(tasks);
+
+  // If the filtered course gets deleted, fall back to showing all courses
+  useEffect(() => {
+    if (
+      !coursesLoading &&
+      filters.courseId !== "all" &&
+      !courses.some((course) => course.id === Number(filters.courseId))
+    ) {
+      setFilter("courseId", "all");
+    }
+  }, [courses, coursesLoading, filters.courseId, setFilter]);
 
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null); // null = adding
@@ -127,21 +131,17 @@ export default function TasksList() {
         />
       )}
 
-      {success && (
-        <p className="form-success" role="status">
-          {success}
-        </p>
-      )}
-      {actionError && (
-        <p className="form-error" role="alert">
-          {actionError}
-        </p>
-      )}
+      <TaskFilters filters={filters} setFilter={setFilter} resetFilters={resetFilters} courses={courses} />
+
+      {success && <p className="form-success" role="status">{success}</p>}
+      {actionError && <p className="form-error" role="alert">{actionError}</p>}
 
       {loading && <Loader />}
       {!loading && error && <ErrorMessage message={error} onRetry={refresh} />}
       {!loading && !error && filteredTasks.length === 0 && (
-        <EmptyState message="No tasks yet. Click Add task to create one." />
+        <EmptyState
+          message={tasks.length === 0 ? "No tasks yet. Click Add task to create one." : "No tasks match these filters."}
+        />
       )}
 
       {!loading && !error && filteredTasks.length > 0 && (

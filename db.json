@@ -1,0 +1,19 @@
+{
+  "courses": [
+    { "id": 1, "name": "Web Development with React", "code": "CS401", "instructor": "Eng. Menna", "description": "Building single page applications with React, hooks and routing." },
+    { "id": 2, "name": "Compiler Design", "code": "CS402", "instructor": "Dr. Ahmed Hassan", "description": "Lexical analysis, parsing and code generation." },
+    { "id": 3, "name": "Parallel Programming", "code": "CS403", "instructor": "Dr. Sara Ali", "description": "Threads, processes and parallel algorithms." },
+    { "id": 4, "name": "Information Security", "code": "CS404", "instructor": "Dr. Omar Khaled", "description": "Cryptography basics and secure systems." }
+  ],
+  "tasks": [
+    { "id": 1, "title": "Finish Campus Flow project", "description": "Merge all parts and test every page.", "courseId": 1, "dueDate": "2026-12-18", "priority": "High", "status": "In Progress", "updatedAt": "2026-12-10T10:00:00.000Z" },
+    { "id": 2, "title": "Study React hooks", "description": "Review useState, useEffect, useMemo and useRef.", "courseId": 1, "dueDate": "2026-12-16", "priority": "Medium", "status": "To Do", "updatedAt": "2026-12-09T15:30:00.000Z" },
+    { "id": 3, "title": "Parser assignment", "description": "Write a recursive descent parser for the given grammar.", "courseId": 2, "dueDate": "2026-12-14", "priority": "High", "status": "To Do", "updatedAt": "2026-12-08T09:00:00.000Z" },
+    { "id": 4, "title": "Read chapter 3", "description": "Read and summarize syntax analysis.", "courseId": 2, "dueDate": "2026-12-11", "priority": "Low", "status": "Completed", "updatedAt": "2026-12-07T18:20:00.000Z" },
+    { "id": 5, "title": "OpenMP lab", "description": "Parallelize the matrix multiplication loop.", "courseId": 3, "dueDate": "2026-12-20", "priority": "Medium", "status": "In Progress", "updatedAt": "2026-12-09T11:45:00.000Z" },
+    { "id": 6, "title": "Speedup report", "description": "Measure speedup for 1, 2, 4 and 8 threads.", "courseId": 3, "dueDate": "2026-12-27", "priority": "Low", "status": "To Do", "updatedAt": "2026-12-06T08:10:00.000Z" },
+    { "id": 7, "title": "RSA exercise", "description": "Solve the RSA key generation sheet.", "courseId": 4, "dueDate": "2026-12-12", "priority": "Medium", "status": "Completed", "updatedAt": "2026-12-05T20:00:00.000Z" },
+    { "id": 8, "title": "Security quiz revision", "description": "Revise symmetric and asymmetric encryption.", "courseId": 4, "dueDate": "2026-12-30", "priority": "High", "status": "To Do", "updatedAt": "2026-12-10T08:30:00.000Z" }
+  ],
+  "profile": { "name": "Student Name", "email": "student@example.com", "university": "Menoufia University" }
+}

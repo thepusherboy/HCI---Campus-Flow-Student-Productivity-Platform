@@ -31,6 +31,11 @@ export default function Layout() {
                   Tasks
                 </NavLink>
               </li>
+              <li>
+                <NavLink to="/profile" className={getLinkClass}>
+                  Profile
+                </NavLink>
+              </li>
             </ul>
           </nav>
         </div>

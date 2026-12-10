@@ -148,12 +148,30 @@ textarea:focus-visible {
   color: var(--todo-text);
 }
 
-.badge-todo { background: var(--todo-bg); color: var(--todo-text); }
-.badge-progress { background: var(--progress-bg); color: var(--progress-text); }
-.badge-done { background: var(--done-bg); color: var(--done-text); }
-.badge-low { background: var(--low-bg); color: var(--low-text); }
-.badge-medium { background: var(--medium-bg); color: var(--medium-text); }
-.badge-high { background: var(--high-bg); color: var(--high-text); }
+.badge-todo {
+  background: var(--todo-bg);
+  color: var(--todo-text);
+}
+.badge-progress {
+  background: var(--progress-bg);
+  color: var(--progress-text);
+}
+.badge-done {
+  background: var(--done-bg);
+  color: var(--done-text);
+}
+.badge-low {
+  background: var(--low-bg);
+  color: var(--low-text);
+}
+.badge-medium {
+  background: var(--medium-bg);
+  color: var(--medium-text);
+}
+.badge-high {
+  background: var(--high-bg);
+  color: var(--high-text);
+}
 
 /* Filter bar */
 .toolbar {
@@ -257,11 +275,15 @@ a.stat-card:hover {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: 3s; }
+  .spinner {
+    animation-duration: 3s;
+  }
 }
 
 .error-box,

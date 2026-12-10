@@ -6,7 +6,9 @@ export default function NotFound() {
     <div className="empty-box">
       <h1 className="page-title">Page not found</h1>
       <p>The address you opened does not exist.</p>
-      <Link to="/" className="btn btn-primary">Back to the dashboard</Link>
+      <Link to="/" className="btn btn-primary">
+        Back to the dashboard
+      </Link>
     </div>
   );
 }

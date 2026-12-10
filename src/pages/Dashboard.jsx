@@ -116,7 +116,10 @@ export default function Dashboard() {
                 <li key={task.id}>
                   <span>{task.title}</span>
                   <span className="muted">
-                    {task.status}, updated {task.updatedAt && !Number.isNaN(Date.parse(task.updatedAt)) ? new Date(task.updatedAt).toLocaleString() : "-"}
+                    {task.status}, updated{" "}
+                    {task.updatedAt && !Number.isNaN(Date.parse(task.updatedAt))
+                      ? new Date(task.updatedAt).toLocaleString()
+                      : "-"}
                   </span>
                 </li>
               ))}

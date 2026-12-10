@@ -11,7 +11,15 @@ const STATUSES = ["To Do", "In Progress", "Completed"];
 export default function TaskDetails() {
   const { taskId } = useParams(); // a string from the URL
   const navigate = useNavigate();
-  const { tasks, loading, error, updateTask, updateTaskStatus, deleteTask, refresh } = useTasks();
+  const {
+    tasks,
+    loading,
+    error,
+    updateTask,
+    updateTaskStatus,
+    deleteTask,
+    refresh,
+  } = useTasks();
   const { courses } = useCourses();
 
   const [editing, setEditing] = useState(false);
@@ -26,7 +34,6 @@ export default function TaskDetails() {
     return () => clearTimeout(timer);
   }, [success]);
 
-
   if (loading) return <Loader />;
   if (error) return <ErrorMessage message={error} onRetry={refresh} />;
 
@@ -37,7 +44,9 @@ export default function TaskDetails() {
     return (
       <div className="empty-box">
         <p>This task does not exist.</p>
-        <Link to="/tasks" className="btn btn-primary">Back to tasks</Link>
+        <Link to="/tasks" className="btn btn-primary">
+          Back to tasks
+        </Link>
       </div>
     );
   }
@@ -75,15 +84,24 @@ export default function TaskDetails() {
   if (editing) {
     return (
       <>
-        <Link to="/tasks" className="back-link">Back to tasks</Link>
-        <TaskForm initialValues={task} courses={courses} onSubmit={handleSave} onCancel={() => setEditing(false)} />
+        <Link to="/tasks" className="back-link">
+          Back to tasks
+        </Link>
+        <TaskForm
+          initialValues={task}
+          courses={courses}
+          onSubmit={handleSave}
+          onCancel={() => setEditing(false)}
+        />
       </>
     );
   }
 
   return (
     <>
-      <Link to="/tasks" className="back-link">Back to tasks</Link>
+      <Link to="/tasks" className="back-link">
+        Back to tasks
+      </Link>
 
       <section className="card">
         <h1 className="page-title">{task.title}</h1>
@@ -91,7 +109,13 @@ export default function TaskDetails() {
 
         <dl className="details">
           <dt>Course</dt>
-          <dd>{course ? <Link to={`/courses/${course.id}`}>{course.name}</Link> : "No course"}</dd>
+          <dd>
+            {course ? (
+              <Link to={`/courses/${course.id}`}>{course.name}</Link>
+            ) : (
+              "No course"
+            )}
+          </dd>
           <dt>Due date</dt>
           <dd>{task.dueDate}</dd>
           <dt>Priority</dt>
@@ -102,21 +126,43 @@ export default function TaskDetails() {
 
         <div className="form-field">
           <label htmlFor="details-status">Status</label>
-          <select id="details-status" value={task.status} onChange={handleStatusChange}>
+          <select
+            id="details-status"
+            value={task.status}
+            onChange={handleStatusChange}
+          >
             {STATUSES.map((status) => (
-              <option key={status} value={status}>{status}</option>
+              <option key={status} value={status}>
+                {status}
+              </option>
             ))}
           </select>
         </div>
 
-        {success && <p className="form-success" role="status">{success}</p>}
-        {actionError && <p className="form-error" role="alert">{actionError}</p>}
+        {success && (
+          <p className="form-success" role="status">
+            {success}
+          </p>
+        )}
+        {actionError && (
+          <p className="form-error" role="alert">
+            {actionError}
+          </p>
+        )}
 
         <div className="card-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setEditing(true)}
+          >
             Edit
           </button>
-          <button type="button" className="btn btn-danger" onClick={() => setConfirmOpen(true)}>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => setConfirmOpen(true)}
+          >
             Delete
           </button>
         </div>

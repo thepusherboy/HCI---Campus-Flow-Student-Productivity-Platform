@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import client from "../api/client";
+import { useTasks } from "../context/TasksContext";
 import { useCourses } from "../context/CoursesContext";
 import { Loader, ErrorMessage, EmptyState } from "../components/StateViews";
 
 const STATUSES = ["To Do", "In Progress", "Completed"];
 
+// Today's date as "YYYY-MM-DD" (local time), the same format as dueDate
 function getToday() {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -13,60 +13,54 @@ function getToday() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-// Stage 2: Dashboard + Courses. Courses come from CoursesContext;
-// tasks are still read-only here until Stage 3 adds task management.
 export default function Dashboard() {
-  const { courses, loading: coursesLoading, error: coursesError, refresh: refreshCourses } = useCourses();
-  const [tasks, setTasks] = useState([]);
-  const [tasksLoading, setTasksLoading] = useState(true);
-  const [tasksError, setTasksError] = useState(null);
+  const {
+    tasks,
+    loading: tasksLoading,
+    error: tasksError,
+    refresh: refreshTasks,
+  } = useTasks();
+  const {
+    courses,
+    loading: coursesLoading,
+    error: coursesError,
+    refresh: refreshCourses,
+  } = useCourses();
 
-  async function loadTasks() {
-    setTasksLoading(true);
-    setTasksError(null);
-    try {
-      const response = await client.get("/tasks");
-      setTasks(response.data);
-    } catch {
-      setTasksError("Could not load the tasks. Is the mock API running?");
-    } finally {
-      setTasksLoading(false);
-    }
-  }
+  if (tasksLoading || coursesLoading) return <Loader />;
 
-  useEffect(() => {
-    loadTasks();
-  }, []);
-
-  if (coursesLoading || tasksLoading) return <Loader />;
-  if (coursesError || tasksError) {
+  if (tasksError || coursesError) {
     return (
       <ErrorMessage
-        message={coursesError || tasksError}
+        message={tasksError || coursesError}
         onRetry={() => {
+          refreshTasks();
           refreshCourses();
-          loadTasks();
         }}
       />
     );
   }
 
+  // Find the course name of a task
   function getCourseName(courseId) {
     const course = courses.find((c) => c.id === courseId);
     return course ? course.name : "No course";
   }
 
+  // Count the tasks of each status
   const statusCounts = STATUSES.map((status) => ({
     status,
     count: tasks.filter((task) => task.status === status).length,
   }));
 
+  // Not completed, due today or later, earliest first, max 5
   const today = getToday();
   const upcoming = tasks
     .filter((task) => task.status !== "Completed" && task.dueDate >= today)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 5);
 
+  // Newest updatedAt first, max 5 (copy first so the state is not changed)
   const recent = [...tasks]
     .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""))
     .slice(0, 5);
@@ -76,19 +70,25 @@ export default function Dashboard() {
       <div className="page-header">
         <h1 className="page-title">Dashboard</h1>
         <div className="header-actions">
-          <Link to="/courses" className="btn btn-primary">Go to courses</Link>
+          <Link to="/courses" className="btn btn-secondary">
+            Go to courses
+          </Link>
+          <Link to="/tasks" className="btn btn-primary">
+            Go to tasks
+          </Link>
         </div>
       </div>
 
+      {/* Totals and statistics by status */}
       <section className="stat-grid" aria-label="Statistics">
         <Link to="/courses" className="stat-card">
           <span className="stat-value">{courses.length}</span>
           <span className="stat-label">Courses</span>
         </Link>
-        <div className="stat-card">
+        <Link to="/tasks" className="stat-card">
           <span className="stat-value">{tasks.length}</span>
           <span className="stat-label">Tasks</span>
-        </div>
+        </Link>
         {statusCounts.map((item) => (
           <div key={item.status} className="stat-card">
             <span className="stat-value">{item.count}</span>
@@ -98,6 +98,7 @@ export default function Dashboard() {
       </section>
 
       <div className="grid grid-2">
+        {/* Upcoming deadlines */}
         <section className="card">
           <h2 className="card-title">Upcoming deadlines</h2>
           {upcoming.length === 0 ? (
@@ -106,7 +107,7 @@ export default function Dashboard() {
             <ul className="simple-list">
               {upcoming.map((task) => (
                 <li key={task.id}>
-                  <span>{task.title}</span>
+                  <Link to={`/tasks/${task.id}`}>{task.title}</Link>
                   <span className="muted">
                     {getCourseName(task.courseId)}, due {task.dueDate}
                   </span>
@@ -116,17 +117,21 @@ export default function Dashboard() {
           )}
         </section>
 
+        {/* Recently updated tasks */}
         <section className="card">
           <h2 className="card-title">Recently updated</h2>
           {recent.length === 0 ? (
-            <EmptyState message="No tasks yet." />
+            <EmptyState message="No tasks yet. Add your first task from the Tasks page." />
           ) : (
             <ul className="simple-list">
               {recent.map((task) => (
                 <li key={task.id}>
-                  <span>{task.title}</span>
+                  <Link to={`/tasks/${task.id}`}>{task.title}</Link>
                   <span className="muted">
-                    {task.status}, updated {task.updatedAt && !Number.isNaN(Date.parse(task.updatedAt)) ? new Date(task.updatedAt).toLocaleString() : "-"}
+                    {task.status}, updated{" "}
+                    {task.updatedAt && !Number.isNaN(Date.parse(task.updatedAt))
+                      ? new Date(task.updatedAt).toLocaleString()
+                      : "-"}
                   </span>
                 </li>
               ))}

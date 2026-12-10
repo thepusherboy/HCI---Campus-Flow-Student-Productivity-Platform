@@ -8,7 +8,16 @@ import ConfirmModal from "../components/ConfirmModal";
 import { Loader, ErrorMessage, EmptyState } from "../components/StateViews";
 
 export default function TasksList() {
-  const { tasks, loading, error, addTask, updateTask, updateTaskStatus, deleteTask, refresh } = useTasks();
+  const {
+    tasks,
+    loading,
+    error,
+    addTask,
+    updateTask,
+    updateTaskStatus,
+    deleteTask,
+    refresh,
+  } = useTasks();
   const { courses } = useCourses();
 
   // Stage 3: plain task list. Search/filter/sort arrive in Stage 4.
@@ -118,15 +127,21 @@ export default function TasksList() {
         />
       )}
 
-      {success && <p className="form-success" role="status">{success}</p>}
-      {actionError && <p className="form-error" role="alert">{actionError}</p>}
+      {success && (
+        <p className="form-success" role="status">
+          {success}
+        </p>
+      )}
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
 
       {loading && <Loader />}
       {!loading && error && <ErrorMessage message={error} onRetry={refresh} />}
       {!loading && !error && filteredTasks.length === 0 && (
-        <EmptyState
-          message="No tasks yet. Click Add task to create one."
-        />
+        <EmptyState message="No tasks yet. Click Add task to create one." />
       )}
 
       {!loading && !error && filteredTasks.length > 0 && (

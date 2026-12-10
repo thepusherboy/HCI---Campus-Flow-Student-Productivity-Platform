@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import client from "../api/client";
+import { useTasks } from "./TasksContext";
 
 const CoursesContext = createContext(null);
 
@@ -7,6 +8,9 @@ export function CoursesProvider({ children }) {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Used after deleting a course, because its tasks are deleted too
+  const { refresh: refreshTasks } = useTasks();
 
   // GET all courses from the API
   async function refresh() {
@@ -54,6 +58,7 @@ export function CoursesProvider({ children }) {
     try {
       await client.delete(`/courses/${id}?_dependent=tasks`);
       setCourses((prev) => prev.filter((course) => course.id !== id));
+      await refreshTasks();
     } catch {
       throw new Error("Could not delete the course. Please try again.");
     }

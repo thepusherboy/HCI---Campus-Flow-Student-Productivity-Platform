@@ -26,6 +26,11 @@ export default function Layout() {
                   Courses
                 </NavLink>
               </li>
+              <li>
+                <NavLink to="/tasks" className={getLinkClass}>
+                  Tasks
+                </NavLink>
+              </li>
             </ul>
           </nav>
         </div>

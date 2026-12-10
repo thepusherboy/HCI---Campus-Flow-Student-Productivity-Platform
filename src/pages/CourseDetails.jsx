@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import client from "../api/client";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useCourses } from "../context/CoursesContext";
+import { useTasks } from "../context/TasksContext";
 import CourseForm from "../components/courses/CourseForm";
 import ConfirmModal from "../components/ConfirmModal";
 import { Loader, ErrorMessage, EmptyState } from "../components/StateViews";
@@ -9,18 +9,14 @@ import { Loader, ErrorMessage, EmptyState } from "../components/StateViews";
 export default function CourseDetails() {
   const { courseId } = useParams(); // a string from the URL
   const navigate = useNavigate();
-  const { courses, loading, error, updateCourse, deleteCourse, refresh } = useCourses();
-  // Stage 2: tasks are read-only until Stage 3 adds task management.
-  const [tasks, setTasks] = useState([]);
-  const [tasksLoading, setTasksLoading] = useState(true);
-  const [tasksError, setTasksError] = useState(null);
-  useEffect(() => {
-    client
-      .get("/tasks")
-      .then((response) => setTasks(response.data))
-      .catch(() => setTasksError("Could not load the tasks of this course. Is the mock API running?"))
-      .finally(() => setTasksLoading(false));
-  }, []);
+  const { courses, loading, error, updateCourse, deleteCourse, refresh } =
+    useCourses();
+  const {
+    tasks,
+    loading: tasksLoading,
+    error: tasksError,
+    refresh: refreshTasks,
+  } = useTasks();
 
   const [editing, setEditing] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -34,7 +30,6 @@ export default function CourseDetails() {
     return () => clearTimeout(timer);
   }, [success]);
 
-
   if (loading) return <Loader />;
   if (error) return <ErrorMessage message={error} onRetry={refresh} />;
 
@@ -45,7 +40,9 @@ export default function CourseDetails() {
     return (
       <div className="empty-box">
         <p>This course does not exist.</p>
-        <Link to="/courses" className="btn btn-primary">Back to courses</Link>
+        <Link to="/courses" className="btn btn-primary">
+          Back to courses
+        </Link>
       </div>
     );
   }
@@ -72,10 +69,17 @@ export default function CourseDetails() {
 
   return (
     <>
-      <Link to="/courses" className="back-link">Back to courses</Link>
+      <Link to="/courses" className="back-link">
+        Back to courses
+      </Link>
 
       {editing ? (
-        <CourseForm initialValues={course} existingCourses={courses} onSubmit={handleSave} onCancel={() => setEditing(false)} />
+        <CourseForm
+          initialValues={course}
+          existingCourses={courses}
+          onSubmit={handleSave}
+          onCancel={() => setEditing(false)}
+        />
       ) : (
         <section className="card">
           <span className="badge">{course.code}</span>
@@ -83,33 +87,51 @@ export default function CourseDetails() {
           <p className="muted">Instructor: {course.instructor}</p>
           <p>{course.description}</p>
           <div className="card-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setEditing(true)}
+            >
               Edit
             </button>
-            <button type="button" className="btn btn-danger" onClick={() => setConfirmOpen(true)}>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => setConfirmOpen(true)}
+            >
               Delete
             </button>
           </div>
         </section>
       )}
 
-      {success && <p className="form-success" role="status">{success}</p>}
-      {actionError && <p className="form-error" role="alert">{actionError}</p>}
+      {success && (
+        <p className="form-success" role="status">
+          {success}
+        </p>
+      )}
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
 
       {/* Tasks of this course */}
       <section className="card">
-        <h2 className="card-title">Tasks in this course ({courseTasks.length})</h2>
+        <h2 className="card-title">
+          Tasks in this course ({courseTasks.length})
+        </h2>
         {tasksLoading ? (
           <Loader />
         ) : tasksError ? (
-          <ErrorMessage message={tasksError} />
+          <ErrorMessage message={tasksError} onRetry={refreshTasks} />
         ) : courseTasks.length === 0 ? (
           <EmptyState message="This course has no tasks yet." />
         ) : (
           <ul className="simple-list">
             {courseTasks.map((task) => (
               <li key={task.id}>
-                <span>{task.title}</span>
+                <Link to={`/tasks/${task.id}`}>{task.title}</Link>
                 <span className="muted">
                   {task.status}, due {task.dueDate}
                 </span>

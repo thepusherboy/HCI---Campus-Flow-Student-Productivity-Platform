@@ -1,0 +1,58 @@
+/* Colors as CSS variables. The dark theme changes only these values. */
+:root {
+  --color-bg: #eef2f7;
+  --color-surface: #ffffff;
+  --color-text: #1a2233;
+  --color-muted: #5e6a80;
+  --color-border: #d5dce7;
+  --color-primary: #2a52d6;
+  --color-primary-text: #ffffff;
+  --color-danger: #c23a3a;
+  --color-danger-text: #ffffff;
+
+  /* Badge colors: background / text */
+  --todo-bg: #e3e8f0;
+  --todo-text: #3a4458;
+  --progress-bg: #fdf0d2;
+  --progress-text: #7a5300;
+  --done-bg: #d9f2e3;
+  --done-text: #1d6a3e;
+  --low-bg: #e3eefc;
+  --low-text: #24508f;
+  --medium-bg: #efe4fb;
+  --medium-text: #5b2f91;
+  --high-bg: #fbe1e1;
+  --high-text: #9b2424;
+
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(20, 30, 50, 0.08);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --color-bg: #10151f;
+  --color-surface: #1a2130;
+  --color-text: #e5eaf3;
+  --color-muted: #9aa6bd;
+  --color-border: #2e3850;
+  --color-primary: #7d9bff;
+  --color-primary-text: #10151f;
+  --color-danger: #ff7a7a;
+  --color-danger-text: #10151f;
+
+  --todo-bg: #2b3446;
+  --todo-text: #cfd7e6;
+  --progress-bg: #4a3a12;
+  --progress-text: #ffd98a;
+  --done-bg: #173d29;
+  --done-text: #8fe0b0;
+  --low-bg: #1c3254;
+  --low-text: #a9c8ff;
+  --medium-bg: #35234f;
+  --medium-text: #d6b8ff;
+  --high-bg: #4d1f22;
+  --high-text: #ffb3b3;
+
+  --shadow: none;
+  color-scheme: dark;
+}

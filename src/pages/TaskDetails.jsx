@@ -84,7 +84,7 @@ export default function TaskDetails() {
   if (editing) {
     return (
       <>
-        <Link to="/tasks" className="back-link">
+        <Link to="/tasks" className="btn btn-primary flex-start">
           Back to tasks
         </Link>
         <TaskForm
@@ -99,7 +99,7 @@ export default function TaskDetails() {
 
   return (
     <>
-      <Link to="/tasks" className="back-link">
+      <Link to="/tasks" className="btn btn-primary flex-start">
         Back to tasks
       </Link>
 

@@ -69,7 +69,7 @@ export default function CourseDetails() {
 
   return (
     <>
-      <Link to="/courses" className="back-link">
+      <Link to="/courses" className="btn btn-primary flex-start" >
         Back to courses
       </Link>
 
